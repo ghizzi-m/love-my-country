@@ -4,8 +4,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>درع الوفاء</title>
+        <meta name="theme-color" content="#092a21">
+        <meta name="description" content="مبادرة درع الوفاء: مساحة تفاعلية للمشاركة بالدعاء والشكر والوفاء.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&display=swap'); * {
+            * {
                 box-sizing: border-box
             }
 
@@ -885,6 +890,88 @@
                     font-size:12px
                 }
             }
+
+            /* تحسينات وصول واستجابة مع الحفاظ على الهوية البصرية */
+            a:focus-visible,
+            button:focus-visible,
+            select:focus-visible,
+            textarea:focus-visible {
+                outline: 3px solid #fff3c7;
+                outline-offset: 3px;
+            }
+
+            button {
+                min-height: 44px;
+                touch-action: manipulation;
+            }
+
+            select,
+            textarea {
+                min-height: 46px;
+            }
+
+            .message > div {
+                white-space: pre-wrap;
+                line-height: 1.9;
+            }
+
+            .message,
+            .award,
+            .panel {
+                break-inside: avoid;
+            }
+
+            @media(max-width: 380px) {
+                .stats div {
+                    padding-inline: 3px;
+                }
+                .stats b {
+                    font-size: 21px;
+                }
+                .actions button {
+                    width: 100%;
+                }
+            }
+
+            @media print {
+                @page {
+                    size: A4 portrait;
+                    margin: 14mm;
+                }
+                body {
+                    background: #fff !important;
+                    color: #111 !important;
+                    print-color-adjust: exact;
+                    -webkit-print-color-adjust: exact;
+                }
+                main {
+                    width: 100% !important;
+                    max-width: none !important;
+                    padding: 0 !important;
+                }
+                main > * {
+                    display: none !important;
+                }
+                #certificate:not([hidden]) {
+                    display: block !important;
+                    width: 100%;
+                    max-width: 180mm;
+                    margin: 0 auto;
+                    padding: 18mm 12mm;
+                    color: #111 !important;
+                    background: #fff !important;
+                    border: 2px solid #c5a75f;
+                    box-shadow: none !important;
+                    break-inside: avoid;
+                }
+                #certificate h2,
+                #certificate p {
+                    color: #111 !important;
+                }
+                #certificate button {
+                    display: none !important;
+                }
+            }
         </style>
     </head>
     <body>
@@ -904,8 +991,8 @@
                 </p>
                 <p class="initiative">مبادرة وطنية بتفاعل الطلاب والمجتمع</p>
                 <div class="actions">
-                    <button onclick="document.getElementById('participate').scrollIntoView({behavior:'smooth'})">أضف بصمتك ✦</button>
-                    <button class="secondary" onclick="document.getElementById('prayer').scrollIntoView({behavior:'smooth'})">شارك بالدعاء</button>
+                    <button id="goParticipate" type="button">أضف بصمتك ✦</button>
+                    <button class="secondary" id="goPrayer" type="button">شارك بالدعاء</button>
                 </div>
                 <div class="steps">
                     <span>١ · اختر مشاركتك</span>
@@ -968,8 +1055,8 @@
                         <b id="percent">0%</b>اكتمال الدرع الحالي
                     </div>
                 </div>
-                <progress id="progress" max="120" value="0"></progress>
-                <p id="status" aria-live="polite">هدفنا 120 بصمة وفاء</p>
+                <progress id="progress" max="120" value="0" aria-label="نسبة اكتمال الدرع الحالي"></progress>
+                <p id="status" aria-live="polite" aria-atomic="true">هدفنا 120 بصمة وفاء</p>
             </section>
             <div class="grid">
                 <section class="panel" id="participate">
@@ -978,6 +1065,8 @@
                         <label for="grade">صفة المشارك</label>
                         <select id="grade" required>
                             <option value="">اختر صفة مشاركتك</option>
+                            <option>طالب - الصف الثاني</option>
+                            <option>طالب - الصف الثالث</option>
                             <option>طالب – الصف الرابع</option>
                             <option>طالب – الصف الخامس</option>
                             <option>طالب – الصف السادس</option>
@@ -997,14 +1086,14 @@
                         <label for="custom">رسالتك الخاصة (اختياري – تخضع للمراجعة)</label>
                         <textarea id="custom" maxlength="180" rows="3" placeholder="اكتب رسالة دون اسم أو بيانات شخصية"></textarea>
                         <p class="muted">لا تكتب اسمك أو معلوماتك الشخصية أو أي معلومات عن مواقع الجنود.</p>
-                        <button type="submit">أضف بصمتك إلى الدرع ✦</button>
+                        <button id="submitParticipation" type="submit">أضف بصمتك إلى الدرع ✦</button>
                     </form>
                 </section>
                 <section class="panel prayer" id="prayer">
                     <div class="symbol" aria-hidden="true">✦</div>
                     <h2>دعاء من القلب</h2>
                     <p>اللهم احفظ وطننا وقيادتنا وشعبنا، واحفظ جنودنا المرابطين، وأعدهم إلى أهلهم سالمين غانمين، وأدم علينا نعمة الأمن والأمان.</p>
-                    <button id="amen">آمين، أضف دعائي</button>
+                    <button id="amen" type="button">آمين، أضف دعائي</button>
                     <p class="muted">كل كلمة طيبة تعبر عن الوفاء والتقدير.</p>
                 </section>
             </div>
@@ -1013,25 +1102,25 @@
                 <p>شكرًا لمشاركتك في مبادرة درع الوفاء</p>
                 <p>ابتدائية غرناطة – الرياض</p>
                 <p>بصمة طالب.. وفاء وطن</p>
-                <button onclick="window.print()">طباعة أو حفظ البطاقة PDF</button>
+                <button id="printCertificate" type="button">طباعة أو حفظ البطاقة PDF</button>
             </section>
             <section class="panel" id="archive">
                 <h2>وسام الإنجاز الوطني</h2>
                 <p>دروع تكتمل.. ووفاء لا ينتهي</p>
                 <div id="awards" class="archive-grid"></div>
                 <div class="archive-actions" id="archiveNav" hidden>
-                    <button class="secondary" id="archivePrev">الأحدث</button>
+                    <button class="secondary" id="archivePrev" type="button">الأحدث</button>
                     <span class="page-info" id="archivePage"></span>
-                    <button class="secondary" id="archiveNext">الأقدم</button>
+                    <button class="secondary" id="archiveNext" type="button">الأقدم</button>
                 </div>
             </section>
             <section class="panel">
                 <h2>رسائل من قلوبنا</h2>
                 <div id="messages"></div>
                 <div class="archive-actions" id="messageNav" hidden>
-                    <button class="secondary" id="messagePrev">الأحدث</button>
+                    <button class="secondary" id="messagePrev" type="button">الأحدث</button>
                     <span class="page-info" id="messagePage"></span>
-                    <button class="secondary" id="messageNext">الأقدم</button>
+                    <button class="secondary" id="messageNext" type="button">الأقدم</button>
                 </div>
             </section>
             <footer class="compact-footer">
@@ -1052,7 +1141,7 @@
                 <h2 id="celebrationTitle">بوفائكم اكتمل الدرع!</h2>
                 <p id="celebrationText"></p>
                 <p>دروع تكتمل.. ووفاء لا ينتهي</p>
-                <button id="continueShield">نواصل الوفاء ✦</button>
+                <button id="continueShield" type="button">نواصل الوفاء ✦</button>
             </div>
         </div>
         <script>
@@ -1088,7 +1177,6 @@
             let archivePage = 0
               , messagePage = 0
               , celebrating = false
-              , celebrationTimer = null
               , previousFocus = null;
             const pageSize = 12
               , msgSize = 20
@@ -1176,14 +1264,16 @@
             function finishCelebration() {
                 if (!celebrating)
                     return;
-                clearTimeout(celebrationTimer);
                 celebrating = false;
                 $('celebration').hidden = true;
                 render();
-                if (previousFocus)
-                    previousFocus.focus({
-                        preventScroll: true
-                    })
+                if (previousFocus && typeof previousFocus.focus === 'function') {
+                    previousFocus.focus({ preventScroll: true });
+                }
+                if (!document.hidden) {
+                    refresh();
+                    scheduleRefresh(15000);
+                }
             }
             function celebrate() {
                 previousFocus = document.activeElement;
@@ -1192,7 +1282,7 @@
                 $('celebrationText').textContent = 'اكتمل درع الوفاء رقم ' + fmt(counts(stats.total).completed) + ' بفضل مشاركاتكم. يبدأ الآن درع جديد، وتبقى جميع بصماتكم محفوظة.';
                 $('celebration').hidden = false;
                 $('continueShield').focus();
-                celebrationTimer = setTimeout(finishCelebration, 3500)
+                // تبقى نافذة الإنجاز ظاهرة حتى يقرأها المستخدم ويغلقها بنفسه.
             }
             $('continueShield').onclick = finishCelebration;
             document.addEventListener('keydown', e => {
@@ -1224,70 +1314,189 @@
                 refresh()
             }
             ;
-            async function api(path, opts) {
-                const r = await fetch('/api/' + path, opts);
-                const data = await r.json();
-                if (!r.ok)
-                    throw Error(data.error || 'تعذر الاتصال');
-                return data
+            let refreshController = null;
+            let refreshSequence = 0;
+            let refreshTimer = null;
+
+            function safeScroll(element, block = 'start') {
+                if (!element) return;
+                const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                element.scrollIntoView({
+                    behavior: reduceMotion ? 'auto' : 'smooth',
+                    block
+                });
             }
+
+            function createRequestId() {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    return window.crypto.randomUUID();
+                }
+                if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                    const bytes = new Uint8Array(16);
+                    window.crypto.getRandomValues(bytes);
+                    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+                }
+                // معرّف توافق احتياطي لمنع تعطل الإرسال في المتصفحات القديمة.
+                return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+            }
+
+            function normalizeStats(raw) {
+                if (!raw || typeof raw !== 'object') {
+                    throw new Error('وصلت بيانات إحصائية غير صالحة من الخادم.');
+                }
+                const normalized = {};
+                for (const key of ['total', 'prayers', 'thanks', 'loyalty']) {
+                    const value = Number(raw[key]);
+                    if (!Number.isSafeInteger(value) || value < 0) {
+                        throw new Error('تعذر التحقق من الإحصائيات المستلمة.');
+                    }
+                    normalized[key] = value;
+                }
+                return normalized;
+            }
+
+            function normalizeMessages(raw) {
+                if (!Array.isArray(raw)) {
+                    throw new Error('وصلت قائمة الرسائل بصيغة غير صالحة.');
+                }
+                return raw
+                    .filter(item => item && typeof item === 'object')
+                    .map(item => ({
+                        kind: String(item.kind ?? ''),
+                        grade: item.grade == null ? '' : String(item.grade),
+                        message: String(item.message ?? '')
+                    }));
+            }
+
+            async function api(path, opts = {}) {
+                if (window.location.protocol === 'file:' || window.location.origin === 'null') {
+                    throw new Error('خدمات المشاركة والإحصائيات تحتاج إلى تشغيل الموقع على الخادم الذي يوفر واجهات /api؛ فتح ملف HTML مباشرة لا يكفي لتشغيلها.');
+                }
+                const headers = new Headers(opts.headers || {});
+                if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+                const response = await fetch('/api/' + path, {
+                    ...opts,
+                    headers,
+                    credentials: 'same-origin'
+                });
+                const raw = await response.text();
+                let data = {};
+                if (raw) {
+                    try {
+                        data = JSON.parse(raw);
+                    } catch (_) {
+                        const message = response.ok
+                            ? 'أعاد الخادم استجابة غير مفهومة. حاول تحديث الصفحة.'
+                            : 'تعذر الاتصال بالخادم (رمز ' + response.status + ').';
+                        throw new Error(message);
+                    }
+                }
+                if (!response.ok) {
+                    const serverMessage = data && typeof data.error === 'string' ? data.error : '';
+                    throw new Error(serverMessage || 'تعذر الاتصال بالخادم (رمز ' + response.status + ').');
+                }
+                return data;
+            }
+
             async function refresh() {
-                if (busy || celebrating)
-                    return;
+                if (busy || celebrating || document.hidden) return;
+
+                // إلغاء أي قراءة قديمة حتى لا تستبدل نتيجة أحدث بنتيجة وصلت متأخرة.
+                if (refreshController) refreshController.abort();
+                const controller = new AbortController();
+                refreshController = controller;
+                const sequence = ++refreshSequence;
+
                 try {
-                    const data = await api('state?page=' + messagePage);
-                    stats = data.stats;
-                    entries = data.messages;
-                    render()
-                } catch (e) {
-                    $('status').textContent = 'تعذر الاتصال بالخادم؛ حاول مجددًا.'
+                    const data = await api('state?page=' + encodeURIComponent(messagePage), {
+                        signal: controller.signal,
+                        cache: 'no-store'
+                    });
+                    if (controller.signal.aborted || sequence !== refreshSequence || busy || celebrating) return;
+                    stats = normalizeStats(data.stats);
+                    entries = normalizeMessages(data.messages);
+                    render();
+                } catch (error) {
+                    if (error.name !== 'AbortError' && sequence === refreshSequence) {
+                        $('status').textContent = error.message || 'تعذر الاتصال بالخادم؛ حاول مجددًا.';
+                    }
+                } finally {
+                    if (refreshController === controller) refreshController = null;
                 }
             }
+
+            function scheduleRefresh(delay = 15000) {
+                clearTimeout(refreshTimer);
+                if (document.hidden) return;
+                refreshTimer = setTimeout(async () => {
+                    await refresh();
+                    scheduleRefresh(15000);
+                }, delay);
+            }
+
             async function add(e) {
-                if (busy || celebrating)
+                if (busy || celebrating) return;
+                const payload = {
+                    grade: String(e.grade || '').trim(),
+                    kind: String(e.kind || '').trim(),
+                    message: String(e.message || '').trim()
+                };
+                if (!payload.grade || !payload.kind || !payload.message) {
+                    alert('يرجى اختيار صفة المشاركة ونوعها والتأكد من وجود رسالة.');
                     return;
+                }
+
                 busy = true;
-                const buttons = [$('form').querySelector('button'), $('amen')];
-                buttons.forEach(b => b.disabled = true);
+                if (refreshController) {
+                    refreshController.abort();
+                    refreshController = null;
+                    refreshSequence++;
+                }
+                $('certificate').hidden = true;
+                const controls = Array.from($('form').querySelectorAll('button, select, textarea')).concat($('amen'));
+                const previousDisabled = controls.map(control => control.disabled);
+                controls.forEach(control => control.disabled = true);
+
                 try {
-                    const body = JSON.stringify(e);
+                    const body = JSON.stringify(payload);
                     if (body !== requestBody) {
-                        requestId = crypto.randomUUID();
-                        requestBody = body
+                        requestId = createRequestId();
+                        requestBody = body;
                     }
                     const result = await api('participate', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            ...e,
-                            id: requestId
-                        })
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ...payload, id: requestId })
                     });
+
+                    const nextStats = normalizeStats(result.stats);
+                    const nextMessages = normalizeMessages(result.messages);
                     requestId = requestBody = null;
                     archivePage = messagePage = 0;
-                    stats = result.stats;
-                    entries = result.messages;
+                    stats = nextStats;
+                    entries = nextMessages;
                     render();
+
                     if (result.pending) {
-                        alert('شكرًا لك. رسالتك الخاصة بانتظار مراجعة المشرف قبل نشرها وإضاءة النجمة.')
+                        alert('شكرًا لك. رسالتك الخاصة بانتظار مراجعة المشرف قبل نشرها وإضاءة النجمة.');
                     } else {
                         $('certificate').hidden = false;
-                        if (result.completedNow)
+                        if (result.completedNow) {
                             celebrate();
-                        else
-                            $('certificate').scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'nearest'
-                            })
+                        } else {
+                            safeScroll($('certificate'), 'nearest');
+                        }
                     }
-                    $('custom').value = ''
-                } catch (err) {
-                    alert(err.message || 'تعذر إرسال المشاركة. حاول مجددًا.')
+                    $('custom').value = '';
+                } catch (error) {
+                    alert(error.message || 'تعذر إرسال المشاركة. حاول مجددًا.');
                 } finally {
                     busy = false;
-                    buttons.forEach(b => b.disabled = false)
+                    controls.forEach((control, index) => control.disabled = previousDisabled[index]);
+                    if (!document.hidden && !celebrating) {
+                        refresh();
+                        scheduleRefresh(15000);
+                    }
                 }
             }
             $('form').onsubmit = e => {
@@ -1301,10 +1510,7 @@
             ;
             $('amen').onclick = () => {
                 if (!$('grade').value) {
-                    $('grade').scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center'
-                    });
+                    safeScroll($('grade'), 'center');
                     $('grade').focus({
                         preventScroll: true
                     });
@@ -1318,9 +1524,23 @@
                 })
             }
             ;
+            $('goParticipate').addEventListener('click', () => safeScroll($('participate')));
+            $('goPrayer').addEventListener('click', () => safeScroll($('prayer')));
+            $('printCertificate').addEventListener('click', () => window.print());
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    clearTimeout(refreshTimer);
+                    if (refreshController) refreshController.abort();
+                } else {
+                    refresh();
+                    scheduleRefresh(15000);
+                }
+            });
+
             render();
             refresh();
-            setInterval(refresh, 15000);
+            scheduleRefresh(15000);
         </script>
     </body>
 </html>
